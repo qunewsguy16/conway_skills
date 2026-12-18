@@ -82,8 +82,8 @@ Rules for the adapter:
 | mailbox | whoever answers `mailbox/request-NNN.md` with `response-NNN.json`, normally Claude in the session that started the run | interactive; no extra cost |
 | claude | `claude -p --restricted` headless in `workspace/`. One resumed conversation; tools Read/Edit/Write/Glob/Grep, confined to the workspace (plus `reference/` with `--share-code`); accept-edits; no prompts; `--max-budget-usd` set to what is left of the cap. `--model` picks the model | unattended runs |
 
-- The claude backend's flags were checked against Claude Code 2.1.319: `--output-format json`, `--restricted`, `--add-dir`, `--resume`, `--tools`, `--permission-mode acceptEdits`, `--permission-prompts none`, `--max-budget-usd`, `--model` and `--effort`.
-- The tests run it against a mock CLI, not the live one, because a live call costs money. Before the first unattended run, do one live run with `--decisions 1 --max-cost-usd 1` on `examples/toy_task.py` and read `show`.
+- The claude backend's flags were checked against Claude Code 2.1.319 and 2.1.352: `--output-format json`, `--restricted`, `--add-dir`, `--resume`, `--tools`, `--permission-mode acceptEdits`, `--permission-prompts none`, `--max-budget-usd`, `--model` and `--effort`.
+- The tests run it against a mock CLI. One live run on 2026-12-18 (Claude Code 2.1.352, `examples/toy_task.py`, `--decisions 1 --max-cost-usd 1`) made two decisions, one an analysis wake. Both installed and passed their trials, for $0.78 in all, at about 87 s each. The final policy's held-out mean was -0.04, against -4.01 for the baseline. Repeat that one-decision run after a CLI update, and pass `--sec-per-decision 90` to `estimate`.
 - It adds up `total_cost_usd` from every reply. If the CLI reports a running total instead, the cap stops the run early, never late.
 - The adapter's source is shared only with `--share-code`, because it usually names the data files and the held-out split.
 
