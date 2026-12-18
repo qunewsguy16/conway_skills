@@ -51,7 +51,10 @@ class Locks:
         self.last_renew = time.time()
 
     def _cmd(self, template, name):
-        words = [w.format(name=name, holder=self.holder) for w in shlex.split(template, posix=os.name != "nt")]
+        try:
+            words = [w.format(name=name, holder=self.holder) for w in shlex.split(template, posix=os.name != "nt")]
+        except (KeyError, IndexError, ValueError) as e:  # a template with stray braces or quotes
+            return subprocess.CompletedProcess([template], 2, "", f"bad lock command template: {e!r}")
         try:
             return subprocess.run(words, capture_output=True, text=True)
         except OSError as e:
@@ -82,9 +85,11 @@ class Locks:
                     fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o644)
                 except FileExistsError:
                     raise SystemExit(f"reactive_loop: lock {name!r} is {self._describe(path)}") from None
+                self.held.append(name)  # before writing, so an interruption here still releases it
                 with os.fdopen(fd, "w") as f:
                     json.dump({"holder": self.holder, "host": socket.gethostname(), "pid": os.getpid(),
                                "since": time.time()}, f)
+                continue
             self.held.append(name)
 
     def renew(self):
@@ -98,19 +103,21 @@ class Locks:
         self.last_renew = time.time()
 
     def release(self):
+        """Release every held lock; one failure never stops the others."""
         for name in reversed(self.held):
-            if self.acq:
-                p = self._cmd(self.rel, name)
-                if p.returncode != 0:
-                    print(f"reactive_loop: release of lock {name!r} failed (exit {p.returncode}); release it by hand",
-                          file=sys.stderr)
-            else:
-                path = self.dir / f"{name}.lock"
-                try:
-                    if json.loads(path.read_text()).get("holder") == self.holder:
+            try:
+                if self.acq:
+                    p = self._cmd(self.rel, name)
+                    ok, why = p.returncode == 0, (p.stdout + p.stderr).strip()[:300]
+                else:
+                    path = self.dir / f"{name}.lock"
+                    ok, why = True, ""
+                    if path.exists() and json.loads(path.read_text()).get("holder") == self.holder:
                         path.unlink()
-                except (OSError, ValueError):
-                    pass
+            except Exception as e:
+                ok, why = False, repr(e)
+            if not ok:
+                print(f"reactive_loop: release of lock {name!r} failed; release it by hand: {why}", file=sys.stderr)
         self.held = []
 
 
@@ -133,6 +140,8 @@ def held_locks(names, label):
         locks.acquire()
         yield locks
     finally:
+        if old is not None:  # a second SIGTERM must not cut the release short
+            signal.signal(signal.SIGTERM, signal.SIG_IGN)
         locks.release()
         if old is not None:
             signal.signal(signal.SIGTERM, old)

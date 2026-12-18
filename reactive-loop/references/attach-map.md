@@ -1,6 +1,6 @@
 # Code attach points (qunewsguy16 repositories)
 
-This map comes from a static read of 28 repositories on 2026-11-08. The file:line references were checked twice by a second model, and only the Harvard adapter has been run. Re-read the cited lines before wiring anything, because code moves. Tiers:
+This map comes from a static read of the public repositories on 2026-11-08. The file:line references were checked twice by a second model, and only the Harvard adapter has been run. Re-read the cited lines before wiring anything, because code moves. Tiers:
 
 - A: literal OPAL (a `torch.optim` training loop).
 - B: the harness in `scripts/reactive_loop.py` (a repeated step with a numeric score).
@@ -114,12 +114,12 @@ Copy the Harvard adapter's pattern for walk-forward windows over `src/data/*.csv
 | edgequake | the only scored loop is `scripts/eval_micro.py` (word-F1 of PDF extraction); the knobs are Rust heuristics, not runtime settings | expose extraction thresholds as runtime config; then a step is one gold PDF |
 | ai-job-search | ranking weights against recorded outcomes: few, and they arrive over weeks | about 50 recorded outcomes; then an offline replay of `seen_jobs.json` |
 | SVT-AV1-Essential, svt-av1-hdr | the encoder under test; no outer loop | stay the frozen binary that ab-av1, xav and auto-boost drive |
-| VidTool, SoniTranslate, phaselimiter-gui | linear pipelines, no quality metric | a per-segment metric (loudness via ffmpeg ebur128, dubbing-sync error) |
-| edit-mind | search weights (`hybridSearch.ts:34`), no labelled relevance set | a small labelled query set |
+| SoniTranslate, phaselimiter-gui | linear pipelines, no quality metric | a per-segment metric (loudness via ffmpeg ebur128, dubbing-sync error) |
+| edit-mind | search weights (`packages/search/src/services/hybridSearch.ts:34`), no labelled relevance set | a small labelled query set |
 | eclaire | the agent tool loop has no score and serves personal data | an offline eval set with a scorer |
 | marketing-team | no eval suite; outputs publish | an offline draft-quality eval that never sends |
 | Kometa | a scheduled sync with no score that writes to a media library | none sensible |
 | Engram | a single forward-pass demo | a training script with `torch.optim` would make it tier A |
-| marvin-template, conway_skills, VoiceO, 21-day-self-interview | documents and skills, no process loop | none |
+| marvin-template, conway_skills, 21-day-self-interview | documents and skills, no process loop | none |
 | Carto, cities-skylines-2-mod-template, CS2-VuioCommons, RoadBuilder-CSII | game mods with empty or event-driven `OnUpdate` | none today |
 | github-stars-viewer | a static viewer | none |

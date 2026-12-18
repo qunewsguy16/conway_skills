@@ -88,7 +88,7 @@ Read only the request, the workspace, and `reference/` when it is shared.
 - `scripts/reactive_locks.py`: named locks with command hooks for your own lock tool, or atomic lock files.
 - `scripts/reactive_report.py`: estimates, summaries and reports.
 - `scripts/protocol.md`: the agent's instructions; pass `--prompt` to use your own.
-- `scripts/test_reactive_loop.py`: 27 tests, with no agent and no cost. Run them with `python3 -m unittest discover -s scripts`.
+- `scripts/test_reactive_loop.py`: 28 tests, with no agent and no cost. Run them with `python3 -m unittest discover -s scripts`.
 - `examples/toy_task.py`: a target that moves halfway through the run. Learn the protocol on it.
 - `references/generic-loop.md`: the harness contract in full.
 - `references/attach-map.md`: where this attaches in the qunewsguy16 repositories, with file:line references.

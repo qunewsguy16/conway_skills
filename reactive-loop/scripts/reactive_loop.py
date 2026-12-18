@@ -47,6 +47,7 @@ FORBIDDEN_NAMES = {"open", "exec", "eval", "compile", "__import__", "__builtins_
 FORBIDDEN_ATTRS = {"sys", "os", "io", "re", "inspect", "codecs", "builtins", "importlib", "subprocess", "socket",
                    "shutil", "pathlib", "ctypes", "gc", "types", "weakref", "numbers", "open", "system", "popen",
                    "exec", "eval", "compile", "modules", "loader", "decoder", "encoder", "scanner"}
+FORBIDDEN_ATTR_PREFIXES = ("_", "gi_", "cr_", "ag_", "f_", "tb_", "co_", "func_")  # frames, code, tracebacks
 EARLY_FRACTION, EARLY_SHARE = 0.05, 0.2
 
 STARTING_POLICY = '''"""Starting policy: the baseline settings at every step, so the run is unchanged until you edit this."""
@@ -196,10 +197,11 @@ def scan_source(src, allowed, blocked=None):
                 what = f"import from {mod or '.'!r}"
             else:
                 what = next((f"import of {mod}.{a.name}" for a in node.names if a.name == "*"
-                             or a.name.startswith("_") or a.name in blocked or _is_module(mod, a.name)), None)
+                             or a.name.startswith(FORBIDDEN_ATTR_PREFIXES) or a.name in blocked
+                             or _is_module(mod, a.name)), None)
         elif isinstance(node, ast.Name) and node.id in FORBIDDEN_NAMES:
             what = f"use of {node.id!r}"
-        elif isinstance(node, ast.Attribute) and (node.attr.startswith("_") or node.attr in blocked):
+        elif isinstance(node, ast.Attribute) and (node.attr.startswith(FORBIDDEN_ATTR_PREFIXES) or node.attr in blocked):
             what = f"attribute {node.attr!r}"
         if what:
             problems.append(f"line {node.lineno}: {what} is not allowed")

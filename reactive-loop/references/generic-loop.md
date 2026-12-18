@@ -48,7 +48,7 @@ Rules for the adapter:
   - `open`, `exec`, `eval`, `getattr`, `type` and `__import__`;
   - dotted, relative and star imports;
   - private or module-valued names in `from X import`;
-  - any attribute starting with `_`;
+  - any attribute starting with `_`, or with a frame, code or traceback prefix (`gi_`, `cr_`, `ag_`, `f_`, `tb_`, `co_`, `func_`);
   - any attribute through which an allowed module exposes another module (`statistics.sys`, `fractions.operator`, ...). That set is computed from the live modules.
 
   It is a check, not a sandbox: format strings can still read attributes, and a determined program may find another way out.

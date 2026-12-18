@@ -108,7 +108,9 @@ class Scan(unittest.TestCase):
                     "type(1)", "import json\njson.codecs.open", "def f(:", "import json.tool as t",
                     "from json import tool", "import fractions\nfractions.operator.attrgetter('x')(1)",
                     "from random import _os", "from collections import _sys", "from statistics import *",
-                    "import random\nrandom.Random.__init__", "from json import decoder", "from collections import abc"):
+                    "import random\nrandom.Random.__init__", "from json import decoder", "from collections import abc",
+                    "g = (i for i in [1])\nb = g.gi_frame.f_builtins", "def f():\n    pass\nf.func_globals",
+                    "try:\n    1/0\nexcept Exception as e:\n    e.with_traceback(None).tb_frame"):
             self.assertTrue(rl.scan_source(src, rl.ALLOWED_IMPORTS), msg=src)
 
 
@@ -421,6 +423,25 @@ class Locks(unittest.TestCase):
                     quiet(rl.Run(rl.load_task(p), rl.KeepBackend(), tmp).run)
                 self.assertIn("lost lock", str(cm.exception))
                 self.assertEqual(log.read_text().splitlines()[-1].split()[0], "release")
+
+
+class LockEdges(unittest.TestCase):
+    def test_bad_template_is_reported_and_release_continues(self):
+        import reactive_locks
+        with tempfile.TemporaryDirectory() as tmp:
+            env = {"REACTIVE_LOCK_ACQUIRE": f"{sys.executable} -c pass", "REACTIVE_LOCK_RELEASE": "tool {oops}"}
+            with mock.patch.dict(os.environ, env):
+                locks = reactive_locks.Locks(["a", "b"], "t")
+                locks.acquire()
+                self.assertEqual(locks.held, ["a", "b"])
+                with redirect_stderr(io.StringIO()) as err:
+                    locks.release()
+                self.assertEqual(locks.held, [])
+                self.assertEqual(err.getvalue().count("release it by hand"), 2)
+            with mock.patch.dict(os.environ, {"REACTIVE_LOCK_ACQUIRE": "tool {oops}", "REACTIVE_LOCK_RELEASE": "x"}):
+                with self.assertRaises(SystemExit) as cm:
+                    reactive_locks.Locks(["a"], "t").acquire()
+                self.assertIn("bad lock command template", str(cm.exception))
 
 
 class ClaudeMock(unittest.TestCase):
